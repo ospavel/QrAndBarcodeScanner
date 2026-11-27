@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">條碼掃描器</string>
 
     <!--Shortcuts-->
     <string name="shortcut_scan_from_camera">掃描</string>

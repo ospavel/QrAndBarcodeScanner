@@ -1,14 +1,16 @@
 package com.example.barcodescanner.feature.tabs.scan.file
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.os.Parcelable
-import android.provider.MediaStore
+import android.util.Log
 import android.view.MotionEvent.ACTION_UP
+import android.widget.Toast
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import com.example.barcodescanner.R
@@ -65,12 +67,14 @@ class ScanBarcodeFromFileActivity : BaseActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        if ((requestCode == CHOOSE_FILE_REQUEST_CODE || requestCode == CHOOSE_FILE_AGAIN_REQUEST_CODE) && resultCode == RESULT_OK) {
-            data?.data?.apply(::showImage)
+        if (requestCode != CHOOSE_FILE_REQUEST_CODE && requestCode != CHOOSE_FILE_AGAIN_REQUEST_CODE) {
             return
         }
 
-        if (requestCode == CHOOSE_FILE_REQUEST_CODE) {
+        val selectedImage = data?.data
+        if (resultCode == RESULT_OK && selectedImage != null) {
+            showImage(selectedImage)
+        } else if (requestCode == CHOOSE_FILE_REQUEST_CODE) {
             finish()
         }
     }
@@ -120,17 +124,24 @@ class ScanBarcodeFromFileActivity : BaseActivity() {
         startChooseImageActivity(CHOOSE_FILE_AGAIN_REQUEST_CODE, null)
     }
 
-    private fun startChooseImageActivity(requestCode: Int,  savedInstanceState: Bundle?) {
+    private fun startChooseImageActivity(requestCode: Int, savedInstanceState: Bundle?) {
         if (savedInstanceState != null) {
             return
         }
 
-        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).apply {
-            setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*")
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
         }
 
-        if (intent.resolveActivity(packageManager) != null) {
+        try {
             startActivityForResult(intent, requestCode)
+        } catch (error: ActivityNotFoundException) {
+            Log.w("ScanBarcodeFromFile", "No activity available to select an image", error)
+            Toast.makeText(this, R.string.activity_barcode_no_app, Toast.LENGTH_SHORT).show()
+            if (requestCode == CHOOSE_FILE_REQUEST_CODE) {
+                finish()
+            }
         }
     }
 

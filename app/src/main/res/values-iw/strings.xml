@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">QR וסורק ברקוד</string>
 
     <!--Shortcuts-->
     <string name="shortcut_scan_from_camera">סריקה</string>
